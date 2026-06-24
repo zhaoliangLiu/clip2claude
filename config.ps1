@@ -15,10 +15,10 @@ $REMOTE_DIR  = "/tmp/claude-images"
 $PROMPT_TEXT = ""
 
 # Hotkey (AHK notation: ! = Alt, + = Shift, ^ = Ctrl, # = Win)
-# Default is "!v" (Alt+V). Change if it conflicts with other apps.
+# Default is "^!v" (Ctrl+Alt+V) — leave Alt+V free for local Claude Code.
 # Options:
-#   "!v"    = Alt+V           (default)
-#   "!+v"   = Alt+Shift+V     (safe, no conflicts)
-#   "^!v"   = Ctrl+Alt+V
+#   "!v"    = Alt+V            (conflicts with local Claude Code)
+#   "!+v"   = Alt+Shift+V
+#   "^!v"   = Ctrl+Alt+V       (default — no conflicts)
 #   "^+v"   = Ctrl+Shift+V
-$HOTKEY      = "!v"
+$HOTKEY      = "^!v"
