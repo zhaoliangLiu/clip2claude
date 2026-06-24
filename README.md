@@ -1,106 +1,322 @@
+<div align="center">
+
 # clip2claude 🎯
 
-> **Alt+V**: One-key paste screenshots from Windows clipboard into **remote Claude** over SSH.
+**一键将 Windows 剪贴板截图传入远程服务器上的 Claude / One-key paste screenshots into remote Claude over SSH**
 
-No more dragging files, typing paths, or clicking upload. Screenshot → **Alt+V** → Claude sees it.
+<p align="center">
+  <kbd>Win+Shift+S</kbd> → <kbd>Alt+V</kbd> → Claude reads your image ✨
+</p>
 
-![demo](https://via.placeholder.com/800x400?text=clip2claude+demo)
+[English](#english) · [中文](#中文)
+
+</div>
 
 ---
 
-## How it works
+<a id="中文"></a>
 
-```
-┌──────────────┐     ┌──────────────┐     ┌─────────────────┐
-│ Win+Shift+S  │────▶│  Press       │────▶│  SCP to server  │
-│ (screenshot)  │     │  Alt+V       │     │  + paste path   │
-└──────────────┘     └──────────────┘     └────────┬────────┘
-                                                   ▼
-                                           ┌─────────────────┐
-                                           │  Claude analyzes │
-                                           │  the image       │
-                                           └─────────────────┘
-```
+# 中文文档
 
-## Quick start
+## 这是什么？
 
-### Prerequisites
+一个 Windows 小工具，按 **Alt+V** 就能把你剪贴板里的图片自动上传到远程服务器，并把路径粘贴到 Claude Code 的输入框。
+
+适合场景：
+- 你在本地 Windows 上用 `ssh` 连到一台 Linux 服务器
+- 服务器上运行着 **Claude Code**
+- 你想把本地截图直接发给 Claude 分析
+- 不想手动 scp、不想拖文件、不想输路径
+
+**按一下 Alt+V，搞定。**
+
+---
+
+## 快速开始
+
+### 环境要求
 
 - Windows 10 / 11
-- SSH access to a Linux server where `claude` is installed
-- PowerShell 5.1+ (comes with Windows)
+- SSH 能连到一台 Linux 服务器（服务器上装了 Claude Code）
+- PowerShell 5.1+（Windows 自带）
 
-### Install in 3 steps
+### 三步安装
 
-**Step 1: Clone and configure**
+**① 下载 & 配置**
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/clip2claude.git
+git clone https://github.com/zhaoliangLiu/clip2claude.git
 cd clip2claude
 notepad config.ps1
 ```
 
-Change `$SSH_HOST` to your SSH host — either `user@ip` or an alias from `~/.ssh/config`.
+把 `$SSH_HOST` 改成你的 SSH 地址（比如 `user@192.168.1.100` 或 `~/.ssh/config` 里的别名）。
 
-**Step 2: Run setup**
+**② 一键安装**
 
 ```powershell
 .\setup.ps1
 ```
 
-That's one command. It will:
+它会自动完成：
 
-| Step | What happens |
-|------|-------------|
-| 1 | Download AutoHotkey v2 portable (no admin needed) |
-| 2 | Test SSH connectivity to your server |
-| 3 | Create `/tmp/claude-images/` on the server |
-| 4 | Add clip2claude to Windows startup |
-| 5 | Launch the Alt+V hotkey listener |
+| 步骤 | 说明 |
+|------|------|
+| 1 | 从 GitHub 下载 AutoHotkey v2 便携版（无需管理员权限）|
+| 2 | 测试 SSH 连通性 |
+| 3 | 在服务器上创建 `/tmp/claude-images/` 目录 |
+| 4 | 添加到 Windows 开机启动 |
+| 5 | 启动 Alt+V 热键监听 |
 
-**Step 3: Use it**
+**③ 使用**
 
 ```
-① Screenshot (Win+Shift+S)  →  copies to clipboard automatically
-② SSH into your server       →  ssh my-server
-③ Start Claude               →  claude
-④ Click into Claude's input  
-⑤ Press Alt+V                →  🪄 image appears!
+① Win+Shift+S 截图 → 图片自动进剪贴板
+② 打开终端 → ssh 你的服务器 → 运行 claude
+③ 光标放到 Claude 输入框
+④ 按 Alt+V
 ```
 
 ---
 
-## Customize
+## 自定义配置
 
-Edit `config.ps1`:
+编辑 `config.ps1`：
 
 ```powershell
-$SSH_HOST    = "my-proxy"          # Your SSH host or user@ip
-$REMOTE_DIR  = "/tmp/claude-images" # Where images go on the server
-$PROMPT_TEXT = "Please analyze this image: "  # Prompt before the path
+$SSH_HOST    = "my-proxy"           # SSH 主机（必改！）
+$REMOTE_DIR  = "/tmp/claude-images"  # 远程存放目录
+$PROMPT_TEXT = "请分析这张图："       # 粘贴到 Claude 的提示词前缀
 ```
 
-Change `$PROMPT_TEXT` to your language:
+提示词可以改成你习惯的语言：
 
-| Language | Text |
-|----------|------|
+| 语言 | 设置 |
+|------|------|
 | 简体中文 | `请分析这张图：` |
-| English  | `Please analyze this image: ` |
-| 日本語   | `この画像を分析してください：` |
+| English | `Please analyze this image: ` |
+| 日本語 | `この画像を分析してください：` |
 
 ---
 
-## Files
+## 卸载
+
+```powershell
+.\uninstall.ps1
+```
+
+---
+
+## 文件说明
 
 ```
 clip2claude/
-├── config.ps1        # ⚡  Your settings (edit this!)
-├── clip2claude.ps1   #     Core: clipboard → SCP → set clipboard
-├── clip2claude.ahk   #     Hotkey: Alt+V trigger
-├── setup.ps1         #     One-click installer
-├── uninstall.ps1     #     Clean removal
-├── README.md         #     This file
-└── LICENSE           #     MIT
+├── config.ps1        # ⚡ 配置文件（你只需改这个）
+├── clip2claude.ps1   # 核心脚本：剪贴板 → SCP → 设剪贴板
+├── clip2claude.ahk   # AHK 热键脚本（Alt+V）
+├── setup.ps1         # 一键安装器
+├── uninstall.ps1     # 卸载脚本
+├── README.md         # 说明文档
+└── LICENSE           # MIT 协议
+```
+
+---
+
+## 工作原理
+
+```
+你按 Alt+V
+    │
+    ▼
+AutoHotkey 捕获快捷键
+    │
+    ├─▶ 启动 PowerShell（隐藏窗口，无闪烁）
+    │       │
+    │       ├─ 读取 Windows 剪贴板图片
+    │       ├─ 保存为临时 PNG
+    │       ├─ SCP 上传到服务器
+    │       └─ 把 "请分析这张图：/tmp/.../xxx.png" 写入剪贴板
+    │
+    └─▶ 自动 Ctrl+V 粘贴到当前终端
+            │
+            └─ 路径进入 SSH 会话 → Claude 读取图片 ✅
+```
+
+---
+
+## 踩坑记录
+
+### PowerShell 编码（必须用 UTF-8 BOM）
+
+中文 Windows 上 PowerShell 5.1 默认用 **GBK** 读 `.ps1` 文件。如果用 UTF-8 **无 BOM** 保存，中文会乱码。
+
+**解决：** 用 UTF-8 with BOM 保存：
+```powershell
+$utf8Bom = New-Object System.Text.UTF8Encoding $true
+[System.IO.File]::WriteAllText("file.ps1", $content, $utf8Bom)
+```
+
+### AHK 弹窗问题
+
+即使加了 `powershell.exe -WindowStyle Hidden`，控制台窗口还是会闪一下。
+
+**解决：** RunWait 第三个参数传 `"Hide"`：
+```autohotkey
+RunWait('powershell.exe -NoP -NonI -W Hidden -File "script.ps1"', , "Hide")
+```
+
+### AHK 安装包不能用 /S
+
+`ahk-v2.exe /S` 报 "Invalid arg /S" — 不支持静默安装。
+
+**解决：** 用 GitHub 便携版 ZIP：
+```powershell
+Invoke-WebRequest -Uri "..." -OutFile ahk.zip
+Expand-Archive -Path ahk.zip -DestinationPath "$HOME\ahk" -Force
+```
+
+### AHK 字符串引号
+
+AHK v2 中双引号嵌套容易出错：
+```autohotkey
+RunWait("powershell.exe -File ""C:\path\script.ps1""")  ; 易错
+```
+
+**解决：** 用单引号：
+```autohotkey
+RunWait('powershell.exe -File "C:\path\script.ps1"')  ; 清晰
+```
+
+### 端口转发警告无害
+
+```
+Warning: remote port forwarding failed for listen port 10808
+```
+
+这是 SSH 服务端的配置提示，不影响 clip2claude 功能。
+
+---
+
+## 常见问题
+
+### 按 Alt+V 没反应？
+
+检查 AHK 是否在运行 — 看系统托盘有没有绿色 **H** 图标。没有的话重新跑 `.\setup.ps1`。
+
+### 粘贴出来的文字乱码？
+
+`config.ps1` 编码有问题。用 **记事本** 打开它重新保存即可。
+
+### "ssh: command not found"？
+
+Windows 没装 OpenSSH：
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+```
+
+### 不用 AHK 能用吗？
+
+可以，手动两步：
+```powershell
+powershell -ExecutionPolicy Bypass -File clip2claude.ps1
+# 然后手动 Ctrl+V 粘贴
+```
+
+### 图片越堆越多怎么办？
+
+在服务器上加个定时清理：
+```bash
+find /tmp/claude-images -name "*.png" -mtime +1 -delete
+```
+
+---
+
+<a id="english"></a>
+
+# English
+
+## What is this?
+
+A Windows utility that uploads clipboard images to a remote Linux server and pastes the path into **Claude Code** — all with a single **Alt+V** hotkey.
+
+**The workflow:**
+1. Screenshot with `Win+Shift+S`
+2. Switch to your terminal where Claude Code is running (over SSH)
+3. Press **Alt+V**
+
+The image is automatically SCP'd to the server and the path is pasted into Claude's input.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Windows 10 / 11
+- SSH access to a Linux server with Claude Code installed
+- PowerShell 5.1+ (ships with Windows)
+
+### Install
+
+```powershell
+git clone https://github.com/zhaoliangLiu/clip2claude.git
+cd clip2claude
+
+# Edit config — change SSH_HOST to your server
+notepad config.ps1
+
+# One-click setup
+.\setup.ps1
+```
+
+Setup will:
+1. Download AutoHotkey v2 portable (no admin required)
+2. Test SSH connectivity
+3. Create `/tmp/claude-images/` on your server
+4. Add to Windows startup
+5. Launch the Alt+V listener
+
+### Usage
+
+```
+① Win+Shift+S → screenshot copied to clipboard
+② SSH into your server → run claude
+③ Click into Claude's input
+④ Press Alt+V 🪄
+```
+
+---
+
+## Configuration
+
+Edit `config.ps1`:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `$SSH_HOST` | `my-proxy` | SSH host alias or `user@ip` |
+| `$REMOTE_DIR` | `/tmp/claude-images` | Remote storage path |
+| `$PROMPT_TEXT` | `请分析这张图：` | Prompt prefix |
+
+---
+
+## How It Works
+
+```
+Alt+V pressed
+    │
+    ▼
+AutoHotkey captures the hotkey
+    │
+    ├─▶ PowerShell (hidden, no flash)
+    │       │
+    │       ├─ Read clipboard image
+    │       ├─ Save as temporary PNG
+    │       ├─ SCP to remote server
+    │       └─ Set clipboard to prompt + path
+    │
+    └─▶ Auto Ctrl+V into current terminal
+            │
+            └─ Path lands in SSH session → Claude reads it ✅
 ```
 
 ---
@@ -113,127 +329,41 @@ clip2claude/
 
 ---
 
-## FAQ
+## Why clip2claude instead of...
 
-### Nothing happens when I press Alt+V?
-
-Check that AutoHotkey is running — look for the green `H` icon in the system tray (bottom-right). If it's not there, run `.\setup.ps1` again.
-
-### The path pasted is wrong / contains garbage text?
-
-Your `config.ps1` may have encoding issues. Open it in **Notepad** (Windows 10/11 default), verify the text, and save. Then re-run `.\setup.ps1`.
-
-### "ssh: command not found" in setup.ps1?
-
-Install OpenSSH client on Windows:
-
-```powershell
-Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
-```
-
-### Can I use this without AHK?
-
-Yes — you can skip the auto-install and just run the PowerShell script manually each time:
-
-```powershell
-!powershell -ExecutionPolicy Bypass -File clip2claude.ps1
-```
-
-Then press Ctrl+V to paste.
-
-### The port forwarding warning is annoying?
-
-You see `Warning: remote port forwarding failed for listen port 10808` — this is harmless and comes from your SSH server config. It doesn't affect clip2claude.
-
-### Images pile up on the server?
-
-Clean them up manually or with a cron job:
-
-```bash
-# Delete images older than 1 day
-find /tmp/claude-images -name "*.png" -mtime +1 -delete
-```
-
----
-
-## Pitfalls & lessons learned
-
-Things that went wrong during development — so you don't repeat them.
-
-### PowerShell file encoding (UTF-8 BOM is mandatory)
-
-PowerShell 5.1 on Chinese Windows reads `.ps1` files as **GBK** by default. If you save the file as UTF-8 **without** BOM (Byte Order Mark), all Chinese characters like `请分析这张图：` will turn into garbled text.
-
-**Fix:** Always save `.ps1` files as **UTF-8 with BOM**:
-```powershell
-$utf8Bom = New-Object System.Text.UTF8Encoding $true
-[System.IO.File]::WriteAllText("file.ps1", $content, $utf8Bom)
-```
-
-### AHK `RunWait` window flashing
-
-Even with `powershell.exe -WindowStyle Hidden`, the console window still flashes briefly.
-
-**Fix:** Pass `"Hide"` as the third parameter to `RunWait`:
-```autohotkey
-RunWait('powershell.exe -NoP -NonI -W Hidden -File "script.ps1"', , "Hide")
-```
-
-This uses `CREATE_NO_WINDOW` at the Windows API level, preventing any console window.
-
-### AHK installer doesn't support `/S`
-
-Running `ahk-v2.exe /S` gives "Invalid arg /S" — the installer doesn't support silent mode.
-
-**Fix:** Use the **portable ZIP** from GitHub Releases instead:
-```powershell
-Invoke-WebRequest -Uri "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.26/AutoHotkey_2.0.26.zip" -OutFile ahk.zip
-Expand-Archive -Path ahk.zip -DestinationPath "$HOME\ahk" -Force
-```
-
-### AHK string quoting (use single quotes in v2)
-
-Double-quote escaping in AHK v2 gets confusing fast:
-```autohotkey
-RunWait("powershell.exe -File ""C:\path\script.ps1""")  ; error-prone
-```
-
-**Fix:** Use single-quote strings in AHK v2 — they're literal:
-```autohotkey
-RunWait('powershell.exe -File "C:\path\script.ps1"')  ; clean
-```
-
-### `ssh` vs SCP confusion
-
-Don't confuse SSH's `-p` (port) with file transfer. Use `scp`:
-```powershell
-scp "$localPath" "${SSH_HOST}:${REMOTE_DIR}/${name}"
-```
-
-### Port forwarding warning is harmless
-
-You might see:
-```
-Warning: remote port forwarding failed for listen port 10808
-```
-
-This comes from your SSH server's config. It doesn't affect clip2claude.
-
----
-
-## How it's different from imgx
+### ...imgx?
 
 | | clip2claude | imgx |
-|---|---|---|
-| Trigger | **Alt+V** hotkey | CLI commands |
-| Window | **No window** (hidden) | Terminal-based |
-| Vision model | **Your Claude** (whatever model it uses) | API-based (qwen-vl, GPT-4o, etc.) |
-| Scope | Paste directly into Claude Code | Standalone image analysis |
+|---|---------|------|
+| Trigger | **Alt+V hotkey** | CLI commands |
+| Window | **No window** | Terminal-based |
+| Vision model | Your Claude (any backend) | API-based (qwen-vl, GPT-4o) |
+| Scope | Paste into Claude Code | Standalone image analysis |
 
-clip2claude sends the image **to Claude running on your server**, so it works with whatever backend Claude uses (DeepSeek, Sonnet, etc.). It's designed for the "I'm already in the Claude Code terminal" workflow.
+clip2claude fits the "I'm already in Claude Code terminal" workflow.
+
+### ...manual SCP?
+
+| | clip2claude | Manual SCP |
+|---|---------|------------|
+| Keystrokes | **1** (Alt+V) | ~15 (save, scp, type path) |
+| Screen clutter | None | Terminal windows, file dialogs |
+
+---
+
+## Pitfalls (for contributors)
+
+See the [Chinese section](#踩坑记录) above for lessons learned during development — PowerShell encoding, AHK window suppression, and more.
 
 ---
 
 ## License
 
 MIT
+
+---
+
+<div align="center">
+  Made for developers who live in the terminal.  
+  <kbd>Alt+V</kbd> and ship.
+</div>
